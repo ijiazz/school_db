@@ -1,0 +1,13 @@
+{
+  "printWidth": 120,
+  "ignorePatterns": [
+    "**/dist/**",
+    "**/routeTree.gen.ts",
+    "**/*.gen.ts",
+    "**/temp/**",
+    "**/.tanstack/**",
+    "**/_a_bogus.js",
+    "**/fixtures/**/*.json",
+    "**/__mocks__/**/*.json"
+  ]
+}

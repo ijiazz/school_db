@@ -1,82 +1,92 @@
-name: Publish
+name: Publish to npm
+
 on:
-  workflow_dispatch:
-    inputs:
-      prerelease:
-        description: Optional prerelease suffix, for example alpha, beta, rc.1
-        required: false
-        type: string
+  push:
+    branches: [main]
 
-permissions:
-  contents: write
-  id-token: write
+permissions: {}
+
+concurrency:
+  group: publish-npm-${{ github.ref }}
+
 jobs:
-  publish:
+  select-mode:
+    if: github.repository_owner == 'ijiazz'
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    outputs:
+      mode: ${{ steps.changesets.outputs.mode }}
+      publish-plan-artifact-id: ${{ steps.changesets.outputs.publish-plan-artifact-id }}
     steps:
-      - name: Checkout
-        uses: actions/checkout@v6
+      - uses: actions/checkout@v6
         with:
-          fetch-depth: 0
-      - uses: denoland/setup-deno@v2
+          persist-credentials: false
+      - uses: pnpm/setup@v3
         with:
-          deno-version: ^2
-          cache: true
-      - run: deno install --frozen
-      - name: Resolve and update publish version
-        id: version
-        shell: bash
-        env:
-          PRERELEASE_INPUT: ${{ github.event.inputs.prerelease }}
+          require-lockfile: true
+      - name: Select Changesets mode
+        id: changesets
+        uses: changesets/action/select-mode@v2.1.1
+
+  version:
+    needs: select-mode
+    if: needs.select-mode.outputs.mode == 'version'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: pnpm/setup@v3
+        with:
+          require-lockfile: true
+      - name: Create or update version PR
+        uses: changesets/action/version@v2.1.1
+
+  pack:
+    needs: select-mode
+    if: needs.select-mode.outputs.mode == 'publish'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    outputs:
+      pack-dir-artifact-id: ${{ steps.pack.outputs.pack-dir-artifact-id }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: pnpm/setup@v3
+        with:
+          require-lockfile: true
+      - name: Build package
         run: |
-          prerelease="$(echo "$PRERELEASE_INPUT" | xargs)"
+          pnpm build
+          pnpm build:dts
+      - name: Pack package
+        id: pack
+        uses: changesets/action/pack@v2.1.1
+        with:
+          publish-plan-artifact-id: ${{ needs.select-mode.outputs.publish-plan-artifact-id }}
 
-          if [[ -n "$prerelease" && ! "$prerelease" =~ ^[0-9A-Za-z-]+(\.[0-9A-Za-z-]+)*$ ]]; then
-            echo "::error::Prerelease suffix must be dot-separated alphanumeric or hyphen identifiers"
-            exit 1
-          fi
-
-          deno eval '
-            const prerelease = Deno.env.get("PRERELEASE_INPUT")?.trim() ?? "";
-            const configPath = "deno.json";
-            const config = JSON.parse(Deno.readTextFileSync(configPath));
-            const version = config.version ?? "";
-
-            if (!version) {
-              throw new Error("Missing version in deno.json");
-            }
-
-            const publishVersion = prerelease ? `${version}-${prerelease}` : version;
-            const isStable = prerelease ? "false" : "true";
-
-            if (isStable === "false") {
-              Deno.writeTextFileSync(
-                configPath,
-                `${JSON.stringify({ ...config, version: publishVersion }, null, 2)}\n`,
-              );
-            }
-
-            const output = Deno.env.get("GITHUB_OUTPUT");
-            if (!output) {
-              throw new Error("Missing GITHUB_OUTPUT");
-            }
-
-            Deno.writeTextFileSync(
-              output,
-              `publish_version=${publishVersion}\nis_stable=${isStable}\n`,
-              { append: true },
-            );
-          '
-
-      - name: Guard stable release branch
-        if: ${{ steps.version.outputs.is_stable == 'true' }}
-        shell: bash
-        run: |
-          if [[ "$GITHUB_REF_NAME" != "main" ]]; then
-            echo "::error::Stable releases can only be published from the main branch"
-            exit 1
-          fi
-
-      - name: Publish
-        shell: bash
-        run: deno publish  --allow-dirty
+  publish:
+    needs: pack
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      id-token: write
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: pnpm/setup@v3
+        with:
+          require-lockfile: true
+      - name: Publish to npm and push version tag
+        uses: changesets/action/publish@v2.1.1
+        with:
+          pack-dir-artifact-id: ${{ needs.pack.outputs.pack-dir-artifact-id }}
+          push-git-tags: true
+          create-github-releases: false

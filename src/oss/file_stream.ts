@@ -12,7 +12,7 @@ class RangeRead {
     return size;
   }
 }
-function getFileStreamNode(path: string, option: CreateFileStreamOption = {}): ReadableStream<Uint8Array> {
+export function createFileStream(path: string, option: CreateFileStreamOption = {}): ReadableStream<Uint8Array> {
   let fd: FileHandle | Promise<FileHandle>;
   const { start: rangeStart, end: rangeEnd } = option;
   let offset = rangeStart ?? 0;
@@ -45,44 +45,7 @@ function getFileStreamNode(path: string, option: CreateFileStreamOption = {}): R
     },
   });
 }
-function getFileStreamDeno(path: string, option: CreateFileStreamOption = {}): ReadableStream<Uint8Array> {
-  const { start: rangeStart, end: rangeEnd } = option;
-  let offset = rangeStart ?? 0;
-  const rangeRead = new RangeRead(rangeEnd);
-  let fd: Deno.FsFile | Promise<Deno.FsFile>;
-  return new ReadableStream({
-    async cancel() {
-      const fhd = await fd;
-      return fhd.close();
-    },
-    async start() {
-      fd = Deno.open(path);
-      fd = await fd;
-      if (rangeStart) {
-        await fd.seek(rangeStart, Deno.SeekMode.Start);
-      }
-    },
-    async pull(ctrl) {
-      const fhd = fd as Deno.FsFile;
-      const readSize = rangeRead.getChunkSize(offset);
-      const chunk = new Uint8Array(readSize);
-      const bytesRead = await fhd.read(chunk);
-      if (bytesRead === null || bytesRead === 0) {
-        ctrl.close();
-        return fhd.close();
-      } else if (bytesRead < defaultChunkSize) {
-        ctrl.enqueue(chunk.subarray(0, bytesRead));
-        ctrl.close();
-        return fhd.close();
-      }
-      offset += bytesRead;
-      ctrl.enqueue(chunk);
-    },
-  });
-}
 export type CreateFileStreamOption = {
   start?: number;
   end?: number;
 };
-export const createFileStream: (filePath: string, option?: CreateFileStreamOption) => ReadableStream<Uint8Array> =
-  typeof globalThis.Deno === "object" ? getFileStreamDeno : getFileStreamNode;

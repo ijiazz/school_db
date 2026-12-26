@@ -1,5 +1,5 @@
 import type { INT, SMALLINT, VARCHAR } from "../db_type.ts";
-import type { DbExamQuestion } from "@/db/examination/question.ts";
+import type { DbExamQuestion } from "./question.ts";
 
 export type DbExamPaperTemplate = {
   id: INT;
@@ -16,9 +16,8 @@ export type DbExamPaperTemplateQuestion = {
   time_limit: SMALLINT | null;
   option_map: SMALLINT[] | null;
 };
-export type DbExamPaperTemplateQuestionView =
-  & DbExamPaperTemplateQuestion
-  & Pick<
+export type DbExamPaperTemplateQuestionView = DbExamPaperTemplateQuestion &
+  Pick<
     DbExamQuestion,
     | "question_type"
     | "question_text"

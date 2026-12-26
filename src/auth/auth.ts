@@ -10,13 +10,11 @@ export async function hashPwd(pwd: string, salt: string = ""): Promise<string> {
 
 export class AuthToken<T = unknown> {
   static readonly version = 1;
-  constructor(
-    options: {
-      signSysJWT: (data: SignInfo<unknown>) => Promise<string>;
-      parseSysJWT: (accessToken: string) => Promise<unknown>;
-      checkData: (data: unknown) => T;
-    },
-  ) {
+  constructor(options: {
+    signSysJWT: (data: SignInfo<unknown>) => Promise<string>;
+    parseSysJWT: (accessToken: string) => Promise<unknown>;
+    checkData: (data: unknown) => T;
+  }) {
     this.#signSysJWT = options.signSysJWT;
     this.#parserSysJWT = options.parseSysJWT;
     this.#checkData = options.checkData;

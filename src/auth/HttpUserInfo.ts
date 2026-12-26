@@ -7,7 +7,7 @@ import {
 import type { CheckUpdateTokenResult, JWTAuth } from "./JWTAuth.ts";
 import type { AccessUserData } from "./ijia_token.ts";
 import type { AccessToken } from "./auth.ts";
-import { type CreateError, ERRORS } from "@/auth/error.ts";
+import { type CreateError, ERRORS } from "./error.ts";
 
 export interface HttpUserConfig {
   /** 当 token 校验错误时创建错误的 */
@@ -16,10 +16,7 @@ export interface HttpUserConfig {
   rootRoleId: string;
 }
 export class HttpUserInfo {
-  constructor(
-    jwtAuth: JWTAuth<AccessUserData>,
-    config: Partial<HttpUserConfig> = {},
-  ) {
+  constructor(jwtAuth: JWTAuth<AccessUserData>, config: Partial<HttpUserConfig> = {}) {
     this.#jwtAuth = jwtAuth;
     this.#config = {
       createError: config.createError ?? ((info) => new Error(info.message)),
@@ -59,7 +56,7 @@ export class HttpUserInfo {
       return role_id_list.some((role) => role === requiredAnyRoles || (RootRole && role === RootRole));
     } else {
       for (const element of role_id_list) {
-        if ((RootRole && element === RootRole)) {
+        if (RootRole && element === RootRole) {
           return true;
         }
         if (requiredAnyRoles.has(element)) return true;
@@ -71,12 +68,14 @@ export class HttpUserInfo {
   #userInfo?: Promise<SampleUserInfo>;
   async getValidUserSampleInfo(): Promise<SampleUserInfo> {
     if (!this.#userInfo) {
-      this.#userInfo = this.getUserId().then((userId) => getValidUserSampleInfoByUserId(userId)).then((user) => {
-        const createError = this.#config.createError;
-        if (!user) throw createError({ code: ERRORS.AccountNotExist, message: "账号不存在" });
-        if (user.is_deleted) throw createError({ code: ERRORS.AccountFrozen, message: "账号已被冻结" });
-        return user;
-      });
+      this.#userInfo = this.getUserId()
+        .then((userId) => getValidUserSampleInfoByUserId(userId))
+        .then((user) => {
+          const createError = this.#config.createError;
+          if (!user) throw createError({ code: ERRORS.AccountNotExist, message: "账号不存在" });
+          if (user.is_deleted) throw createError({ code: ERRORS.AccountFrozen, message: "账号已被冻结" });
+          return user;
+        });
     }
     return this.#userInfo;
   }

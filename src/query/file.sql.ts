@@ -1,3 +1,4 @@
+import { statement as pgStatement, sql } from "../common/statement.ts";
 import {
   AudioFileMeta,
   DbSysFileCreate,
@@ -6,8 +7,7 @@ import {
   MediaType,
   VideoFileMeta,
 } from "@ijia/school-db/db";
-import { deleteFrom, v } from "@asla/yoursql";
-import type { DbTransaction } from "@asla/pg";
+import type { Transaction } from "@asla/pg";
 import { insertIntoValues } from "../common/sql.ts";
 import { dbPool } from "../common/dbclient.ts";
 import { getOSS } from "@ijia/school-db/oss";
@@ -15,21 +15,18 @@ import { getOSS } from "@ijia/school-db/oss";
 export async function beginCreateFileTransaction<T>(
   sourceFilePath: string,
   inputFile: DbSysFileCreate,
-  run: (t: DbTransaction, ctrl: { cancel: () => void }) => Promise<T>,
+  run: (t: Transaction, ctrl: { cancel: () => void }) => Promise<T>,
 ): Promise<T> {
   const file = checkFile(inputFile);
 
   const bucket = getOSS();
 
-  const deleteRecordSql = deleteFrom("sys.file_operation").where([
-    `bucket = ${v(file.bucket)}`,
-    `filename = ${v(file.filename)}`,
-  ]);
-  using conn = await dbPool.connect();
+  const deleteRecordSql = sql`DELETE FROM sys.file_operation WHERE bucket=${file.bucket} AND filename=${file.filename}`;
+  using conn = await dbPool.borrow();
 
   await using t = dbPool.begin("READ COMMITTED");
 
-  await t.execute(insertIntoValues("sys.file", file));
+  await t.query(pgStatement(insertIntoValues("sys.file", file))).execute();
   let cancelled = false;
   const result = await run(t, {
     cancel: () => {
@@ -37,13 +34,10 @@ export async function beginCreateFileTransaction<T>(
     },
   });
   if (!cancelled) {
+    const statement = sql`INSERT INTO sys.file_operation(bucket,filename,to_bucket,to_path) VALUES (${file.bucket},${file.filename},${file.bucket},${file.filename})`;
     try {
-      await conn.execute(insertIntoValues("sys.file_operation", {
-        bucket: file.bucket,
-        filename: file.filename,
-        to_bucket: file.bucket,
-        to_path: file.filename,
-      })); //用另一个链接写入日志，在完成或失败后删除日志
+      // 日志必须独立提交，文件移动后若业务事务失败可用于恢复。
+      await conn.query(statement).execute();
     } catch (error) {
       console.error("遗留文件事务记录导致新的文件事务执行失败，需要尽快处理日志", error);
       throw error;
@@ -52,13 +46,13 @@ export async function beginCreateFileTransaction<T>(
     try {
       await bucket.moveInto(sourceFilePath, { bucket: file.bucket, objectName: file.filename }, { overwrite: true });
     } catch (error) {
-      await conn.execute(deleteRecordSql); // 删除日志
+      await conn.query(deleteRecordSql).execute(); // 删除日志
       throw error;
     }
   }
   conn.release();
 
-  await t.execute(deleteRecordSql); // 删除日志
+  await t.query(deleteRecordSql).execute(); // 删除日志
   await t.commit();
   return result;
 }

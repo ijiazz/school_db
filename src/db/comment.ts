@@ -1,4 +1,4 @@
-import type { BOOLEAN, INT } from "@/db/db_type.ts";
+import type { BOOLEAN, INT } from "./db_type.ts";
 import type { ReviewStatus } from "./review.ts";
 import type { TextStructure } from "./type.ts";
 

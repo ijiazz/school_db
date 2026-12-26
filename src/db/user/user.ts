@@ -11,10 +11,7 @@ export type DbUser = {
   create_time: Date;
   last_login_time: Date;
 };
-export type DbUserCreate = Omit<
-  ToInsertType<DbUser, "id" | "is_deleted">,
-  "create_time" | "last_login_time"
->;
+export type DbUserCreate = Omit<ToInsertType<DbUser, "id" | "is_deleted">, "create_time" | "last_login_time">;
 export type DbUserBlackList = {
   user_id: number;
   create_time: Date;

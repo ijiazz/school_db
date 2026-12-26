@@ -1,10 +1,10 @@
 {
   "files.eol": "\n",
-  "vitest.runtime": "deno",
   "code-runner.executorMap": {
-    "javascript": "node"
+    "javascript": "node",
+    "typescript": "tsx"
   },
-  "editor.defaultFormatter": "denoland.vscode-deno",
+  "editor.defaultFormatter": "oxc.oxc-vscode",
   "vitest.debugExclude": [
     "<node_internals>/**"
   ]

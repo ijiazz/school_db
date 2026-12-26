@@ -3,9 +3,6 @@
 `sql/create-merge.sh` 脚本文件会生成一个初始化数据库的 sql 脚本文件，可通过 `sql/create-merge.sh > init.sql`
 运行命令，会在当前工作目录生成一个 init.sql , 然后执行该 sql 文件即可初始化数据库。
 
-或者直接用 Deno 运行创建数据库的脚本文件 [scripts/create_db.ts](./scripts/create_db.ts)\
-`deno run -A scripts/create_db.ts` (运行前需要进入到这个文件修改数据库连接配置)
-
 ### 备份
 
 备份与恢复整个数据库
@@ -25,6 +22,4 @@ pg_dump -s -f ./ijia_db_schema.sql -h 127.0.0.1 -p 5432 -U postgres -d ijia # -f
 
 ## 在项目中使用库
 
-如果是仅用到库，可以在 jsr import.\
-如果要用到 @ijia/school-db/testlib 或 初始化数据库脚本，需要在通过 npm 安装 `deno add npm:@jsr/@ijia__school-db` 或
-`pnpm add jsr:@ijia/school-db`
+使用 Node.js 26 和 pnpm 12，运行 `pnpm add @ijia/school-db @asla/pg`。开发时运行 `pnpm build`，通过 `PG_URL` 指定 postgres 管理连接并运行 `pnpm test`。

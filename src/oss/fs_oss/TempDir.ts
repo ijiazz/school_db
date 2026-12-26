@@ -165,19 +165,10 @@ async function clearOutdated(rooDir: string, lifetime: number) {
 }
 
 async function* scanDir(dir: string): AsyncGenerator<string> {
-  if (typeof Deno === "object") {
-    for await (const item of Deno.readDir(dir)) {
-      if (item.isDirectory) {
-        yield item.name;
-      }
-    }
-  } else {
-    const items = await fs.readdir(dir, { withFileTypes: true });
-    for (const dirent of items) {
-      if (dirent.isDirectory()) {
-        yield dirent.name;
-      }
+  const items = await fs.readdir(dir, { withFileTypes: true });
+  for (const dirent of items) {
+    if (dirent.isDirectory()) {
+      yield dirent.name;
     }
   }
-  return;
 }

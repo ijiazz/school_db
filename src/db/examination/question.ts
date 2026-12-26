@@ -35,22 +35,20 @@ export type DbExamQuestion = {
   review_status: ReviewStatus | null;
 };
 
-export type DbExamQuestionOption =
-  & {
-    question_id: INT;
-    index: SMALLINT;
-    text: VARCHAR | null;
-  }
-  & (
-    | {
+export type DbExamQuestionOption = {
+  question_id: INT;
+  index: SMALLINT;
+  text: VARCHAR | null;
+} & (
+  | {
       media_type: string;
       media: Uint8Array;
     }
-    | {
+  | {
       media_type: null;
       media: null;
     }
-  );
+);
 
 export type DbExamQuestionThemeBind = {
   theme_id: VARCHAR;

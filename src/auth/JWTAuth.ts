@@ -1,15 +1,15 @@
 import type { AccessToken } from "./auth.ts";
-import { type CreateError, ERRORS } from "@/auth/error.ts";
+import { type CreateError, ERRORS } from "./error.ts";
 
 export class JWTAuth<T> {
-  constructor(
-    config: JWTAuthConfig<T>,
-  ) {
+  constructor(config: JWTAuthConfig<T>) {
     this.#verifyAccessToken = config.verifyAccessToken;
     this.accessToken = config.accessToken;
-    this.#createError = config.createError || ((info) => {
-      return new Error(info.message);
-    });
+    this.#createError =
+      config.createError ||
+      ((info) => {
+        return new Error(info.message);
+      });
   }
   #createError: CreateError;
   #verifyAccessToken: (token: string) => Promise<AccessToken<T>>;
@@ -56,11 +56,9 @@ export class JWTAuth<T> {
     if (!accessToken) throw this.#createError({ code: ERRORS.RequiredLogin, message: "需要登录" });
 
     if (!this.#jwtInfo) {
-      const promise = this.#verifyAccessToken(accessToken).catch(
-        (e) => {
-          throw this.#createError({ code: ERRORS.RequiredLogin, message: "需要登录" });
-        },
-      );
+      const promise = this.#verifyAccessToken(accessToken).catch((e) => {
+        throw this.#createError({ code: ERRORS.RequiredLogin, message: "需要登录" });
+      });
       this.#jwtInfo = promise;
     }
     return this.#jwtInfo;

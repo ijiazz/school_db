@@ -6,10 +6,7 @@ export type TextStructureBase = {
 };
 export type TextStructureUnknown = TextStructureBase & { type: number; [key: string]: unknown };
 
-export type TextStructure =
-  | TextStructureExternalLink
-  | TextStructureUser
-  | TextStructureUnknown;
+export type TextStructure = TextStructureExternalLink | TextStructureUser | TextStructureUnknown;
 
 export type TextStructureExternalLink = TextStructureBase & {
   type: TextStructureType.link;

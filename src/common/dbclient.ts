@@ -1,54 +1,23 @@
-import { createDbPoolTransaction, DbQueryPool } from "@asla/pg";
-import type {
-  DbCursor,
-  DbPoolConnection,
-  DbTransaction,
-  MultipleQueryInput,
-  MultipleQueryResult,
-  QueryInput,
-  SqlLike,
-  TransactionMode,
-} from "@asla/pg";
+import { connectFromNet, PgPool, type PgNetConnectOptions } from "@asla/pg";
 
-export type { ExecutableSQL } from "@asla/pg";
+export let dbPool: PgPool;
 
-class InnDbPool extends DbQueryPool {
-  close() {
-    this.connect = defaultConnect;
-  }
-  connect: () => Promise<DbPoolConnection> = defaultConnect;
-  override begin(mode?: TransactionMode): DbTransaction {
-    return createDbPoolTransaction(this.connect, mode);
-  }
-  idleCount: number = 0;
-  totalCount: number = 0;
-  async query<T>(sql: QueryInput | MultipleQueryInput): Promise<T> {
-    const conn = await this.connect();
-    return conn.query(sql as QueryInput).finally(() => conn.release()) as Promise<T>;
-  }
-  async execute(sql: QueryInput | MultipleQueryInput): Promise<void> {
-    const conn = await this.connect();
-    return conn.execute(sql).finally(() => conn.release());
-  }
-
-  async multipleQuery<T extends MultipleQueryResult = MultipleQueryResult>(
-    sql: SqlLike | SqlLike[],
-  ): Promise<T> {
-    const conn = await this.connect();
-    return conn.multipleQuery(sql).finally(() => conn.release()) as Promise<T>;
-  }
-  override cursor<T extends object = any>(
-    sql: SqlLike,
-    option?: {},
-  ): Promise<DbCursor<T>> {
-    throw new Error("Method not implemented.");
-  }
+export function setDbPool(pool: PgPool) {
+  dbPool = pool;
 }
-async function defaultConnect(): Promise<never> {
-  throw new Error("Not connected");
-}
-export const dbPool: DbQueryPool = new InnDbPool();
 
-export function setDbPoolConnect(connect: () => Promise<DbPoolConnection>) {
-  dbPool.connect = connect;
+export function parseDbUrl(input: string | URL): PgNetConnectOptions {
+  const url = new URL(input);
+  return {
+    hostname: url.hostname.replace(/^\[|\]$/g, ""),
+    port: Number(url.port || 5432),
+    user: url.username,
+    password: url.password,
+    database: url.pathname.slice(1),
+  };
+}
+export function createDbPool(source: PgNetConnectOptions | string | URL | (() => string)) {
+  if (typeof source === "function") source = source();
+  const options = typeof source === "string" || source instanceof URL ? parseDbUrl(source) : source;
+  return new PgPool({ maxConnections: 5, create: () => connectFromNet(options) });
 }

@@ -2,9 +2,12 @@ import type { ToInsertType } from "@asla/yoursql";
 import type { AssetExtra, Platform } from "./init.ts";
 import type { TextStructure } from "../type.ts";
 
-export function getResourceTypeNumber(
-  meta: { text?: boolean; video?: boolean; audio?: boolean; image?: boolean },
-): number {
+export function getResourceTypeNumber(meta: {
+  text?: boolean;
+  video?: boolean;
+  audio?: boolean;
+  image?: boolean;
+}): number {
   let number = 0;
   if (meta.video) number |= 0b1000;
   if (meta.audio) number |= 0b0100;
@@ -41,15 +44,6 @@ export type DbPlaAsset = {
 };
 
 export type DbPlaAssetCreate = ToInsertType<
-  Omit<
-    DbPlaAsset,
-    | "comment_last_full_update_time"
-    | "comment_last_update_time"
-    | "crawl_check_time"
-  >,
-  | "create_time"
-  | "extra"
-  | "platform_delete"
-  | "is_deleted"
-  | "content_type"
+  Omit<DbPlaAsset, "comment_last_full_update_time" | "comment_last_update_time" | "crawl_check_time">,
+  "create_time" | "extra" | "platform_delete" | "is_deleted" | "content_type"
 >;

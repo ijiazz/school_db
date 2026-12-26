@@ -1,26 +1,13 @@
-import { deleteFrom } from "@asla/yoursql";
-import { dbPool, ExecutableSQL } from "../../common/dbclient.ts";
-import { insertIntoValues, v } from "../../common/sql.ts";
-
-export type Role = {
-  id: string;
-  description?: string;
-  roleName: string;
-};
-export function createRole(roleData: Role): ExecutableSQL<void> {
-  return dbPool.createExecutableSQL(insertIntoValues("role", roleData).returning("id"));
+import { sql } from "../../common/statement.ts";
+export type Role = { id: string; description?: string; roleName: string };
+export function createRole(role: Role) {
+  return sql<{
+    id: string;
+  }>`INSERT INTO role(id,description,role_name) VALUES (${role.id},${role.description ?? null},${role.roleName}) RETURNING id`;
 }
-
-export function addRoleToUser(userId: number, roleId: string): ExecutableSQL<void> {
-  return dbPool.createExecutableSQL(
-    insertIntoValues("user_role_bind", { user_id: userId, role_id: roleId })
-      .onConflict(["user_id", "role_id"])
-      .doNotThing(),
-  );
+export function addRoleToUser(userId: number, roleId: string) {
+  return sql`INSERT INTO user_role_bind(user_id,role_id) VALUES (${userId},${roleId}) ON CONFLICT(user_id,role_id) DO NOTHING`;
 }
-
-export function deleteUserRole(userId: number, roleId: string): ExecutableSQL<void> {
-  return dbPool.createExecutableSQL(
-    deleteFrom("user_role_bind").where(`user_id = ${v(userId)} AND role_id = ${v(roleId)}`),
-  );
+export function deleteUserRole(userId: number, roleId: string) {
+  return sql`DELETE FROM user_role_bind WHERE user_id=${userId} AND role_id=${roleId}`;
 }
