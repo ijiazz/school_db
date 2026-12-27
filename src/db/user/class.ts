@@ -1,10 +1,10 @@
 import type { ToInsertType } from "@asla/yoursql";
 
 export type DbClass = {
-  id: number;
-  class_name: string | null;
-  description: string | null;
-  parent_class_id: number | null;
+	id: number;
+	class_name: string | null;
+	description: string | null;
+	parent_class_id: number | null;
 };
 export type DbClassCreate = Omit<ToInsertType<DbClass>, "id">;
 /**

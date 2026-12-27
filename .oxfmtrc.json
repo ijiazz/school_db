@@ -1,5 +1,6 @@
 {
   "printWidth": 120,
+  "useTabs": true,
   "ignorePatterns": [
     "**/dist/**",
     "**/routeTree.gen.ts",

@@ -1,7 +1,7 @@
 export enum UpdateBehaver {
-  overIfOldIsNull = 1,
-  overIfNewNotNull = 3,
-  over = 2,
+	overIfOldIsNull = 1,
+	overIfNewNotNull = 3,
+	over = 2,
 }
 /**
  * ```ts
@@ -23,30 +23,30 @@ export enum UpdateBehaver {
  * ```
  */
 export function createConflictUpdate<T extends string>(
-  beaver: { [key in T]: UpdateBehaver | string },
-  table: string,
+	beaver: { [key in T]: UpdateBehaver | string },
+	table: string,
 ): string;
 export function createConflictUpdate(beaver: Record<string, UpdateBehaver | string>, table: string): string {
-  const keys = Object.keys(beaver);
-  if (keys.length === 0) return "";
-  let key: string = keys[0];
-  let str: string = key + "=" + getUpdateStr(key, beaver[key], table);
+	const keys = Object.keys(beaver);
+	if (keys.length === 0) return "";
+	let key: string = keys[0];
+	let str: string = key + "=" + getUpdateStr(key, beaver[key], table);
 
-  for (let i = 1; i < keys.length; i++) {
-    key = keys[i];
-    str += ",\n" + key + "=" + getUpdateStr(key, beaver[key] as UpdateBehaver, table);
-  }
-  return "SET " + str;
+	for (let i = 1; i < keys.length; i++) {
+		key = keys[i];
+		str += ",\n" + key + "=" + getUpdateStr(key, beaver[key] as UpdateBehaver, table);
+	}
+	return "SET " + str;
 }
 function getUpdateStr(key: string, value: UpdateBehaver | string, table: string) {
-  switch (value) {
-    case UpdateBehaver.over:
-      return "EXCLUDED." + key;
-    case UpdateBehaver.overIfOldIsNull:
-      return `CASE WHEN ${table}.${key} IS NULL THEN EXCLUDED.${key} ELSE ${table}.${key} END`;
-    case UpdateBehaver.overIfNewNotNull:
-      return `COALESCE(EXCLUDED.${key}, ${table}.${key})`;
-    default:
-      return value;
-  }
+	switch (value) {
+		case UpdateBehaver.over:
+			return "EXCLUDED." + key;
+		case UpdateBehaver.overIfOldIsNull:
+			return `CASE WHEN ${table}.${key} IS NULL THEN EXCLUDED.${key} ELSE ${table}.${key} END`;
+		case UpdateBehaver.overIfNewNotNull:
+			return `COALESCE(EXCLUDED.${key}, ${table}.${key})`;
+		default:
+			return value;
+	}
 }
