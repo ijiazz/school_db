@@ -1,7 +1,8 @@
-import { PgPool } from "@asla/pg";
+import { PgPool, QueryOperation } from "@asla/pg";
+export type PrunedPool = QueryOperation & Pick<PgPool, "borrow">;
 
-export let dbPool: PgPool;
+export let dbPool: PrunedPool;
 
-export function setDbPool(pool: PgPool) {
+export function setDbPool(pool: PrunedPool) {
 	dbPool = pool;
 }
