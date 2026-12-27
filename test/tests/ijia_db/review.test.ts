@@ -3,9 +3,9 @@ import { dbPool } from "@/query/dbclient.ts";
 import { test } from "@test/fixtures/db_connect.ts";
 import { insertIntoValues, v } from "@/common/sql.ts";
 import { expect } from "vitest";
-import { type DbReviewCreate, ReviewTargetType } from "@ijia/school-db/db";
+import { type DbReviewCreate, ReviewTargetType } from "@ijia/data-store/db";
 import { newTestUser } from "@/testlib/create_user.ts";
-import { dbfn } from "@ijia/school-db/query";
+import { dbfn } from "@ijia/data-store/query";
 
 const f = dbfn;
 

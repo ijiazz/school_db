@@ -7,7 +7,7 @@ const queryMock = vi.hoisted(() => ({
 	getValidUserSampleInfoByUserId: vi.fn(),
 }));
 
-vi.mock("@ijia/school-db/query", () => ({
+vi.mock("@ijia/data-store/query", () => ({
 	getUserRoleNameList: queryMock.getUserRoleNameList,
 	getValidUserSampleInfoByUserId: queryMock.getValidUserSampleInfoByUserId,
 }));

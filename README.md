@@ -22,4 +22,4 @@ pg_dump -s -f ./ijia_db_schema.sql -h 127.0.0.1 -p 5432 -U postgres -d ijia # -f
 
 ## 在项目中使用库
 
-使用 Node.js 26 和 pnpm 12，运行 `pnpm add @ijia/school-db @asla/pg`。开发时运行 `pnpm build`，通过 `PG_URL` 指定 postgres 管理连接并运行 `pnpm test`。
+使用 Node.js 26 和 pnpm 12，运行 `pnpm add @ijia/data-store @asla/pg`。开发时运行 `pnpm build`，通过 `PG_URL` 指定 postgres 管理连接并运行 `pnpm test`。

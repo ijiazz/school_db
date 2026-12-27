@@ -1,5 +1,5 @@
 import { statement, type Statement } from "../../common/statement.ts";
-import type { CommentExtra, DbPlaComment, DbPlaCommentCreate, Platform } from "@ijia/school-db/db";
+import type { CommentExtra, DbPlaComment, DbPlaCommentCreate, Platform } from "@ijia/data-store/db";
 import { TableDefined, TypeChecker, YourTable } from "@asla/yoursql";
 import { createConflictUpdate, UpdateBehaver } from "./_statement.ts";
 import { insertIntoValues } from "../../common/sql.ts";

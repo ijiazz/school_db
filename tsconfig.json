@@ -11,7 +11,7 @@
     "paths": {
       "@/*": ["./src/*"],
       "@test/*": ["./test/*"],
-      "@ijia/school-db/*": ["./src/*.ts"]
+      "@ijia/data-store/*": ["./src/*.ts"]
     }
   },
   "include": ["src", "test", "*.ts"]

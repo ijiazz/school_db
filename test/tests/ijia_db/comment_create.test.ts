@@ -3,7 +3,7 @@ import { test } from "@test/fixtures/db_connect.ts";
 import { getCommentRow, getCommentTotal, prepareComments } from "@test/utils/comment.ts";
 import { newTestUser } from "@/testlib/create_user.ts";
 import { expect } from "vitest";
-import { createComment } from "@ijia/school-db/query";
+import { createComment } from "@ijia/data-store/query";
 
 test("创建根评论，作品评论计数应该加1", async function ({ publicDbPool }) {
 	const context = await prepareComments();

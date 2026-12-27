@@ -2,3 +2,6 @@ allowBuilds:
   esbuild: false
 minimumReleaseAgeExclude:
   - '@asla/*'
+versioning:
+  lanes:
+    '@ijia/data-store': beta

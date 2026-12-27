@@ -1,4 +1,4 @@
-import { createIJiaDb } from "@ijia/school-db/testlib";
+import { createIJiaDb } from "@ijia/data-store/testlib";
 import { DB_CONNECT_INFO, PUBLIC_DB_NAME } from "@test/utils/db.ts";
 import { connectFromNet } from "@asla/pg";
 import { sql } from "@/common/sql.ts";

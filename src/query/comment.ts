@@ -1,5 +1,5 @@
 import { dbPool } from "./dbclient.ts";
-import type { DbComment } from "@ijia/school-db/db";
+import type { DbComment } from "@ijia/data-store/db";
 import { sql, insertIntoValues, DbColumns } from "../common/sql.ts";
 
 export type CreateCommentOption = { userId: number; comment_tree_id: number; text: string; replyCommentId?: number };

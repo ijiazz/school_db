@@ -2,7 +2,7 @@ import { newTestUser } from "@/testlib/create_user.ts";
 import { test } from "@test/fixtures/db_connect.ts";
 import { getCommentRow, getCommentTotal, prepareComments } from "@test/utils/comment.ts";
 import { expect } from "vitest";
-import { createComment as createQueryComment, dbfn } from "@ijia/school-db/query";
+import { createComment as createQueryComment, dbfn } from "@ijia/data-store/query";
 
 const { describe } = test;
 

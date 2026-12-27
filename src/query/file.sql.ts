@@ -6,11 +6,11 @@ import {
 	MediaFileMeta,
 	MediaType,
 	VideoFileMeta,
-} from "@ijia/school-db/db";
+} from "@ijia/data-store/db";
 import type { Transaction } from "@asla/pg";
 import { insertIntoValues } from "../common/sql.ts";
 import { dbPool } from "./dbclient.ts";
-import { getOSS } from "@ijia/school-db/oss";
+import { getOSS } from "@ijia/data-store/oss";
 
 export async function beginCreateFileTransaction<T>(
 	sourceFilePath: string,

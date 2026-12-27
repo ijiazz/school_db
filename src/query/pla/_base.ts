@@ -8,7 +8,7 @@ import {
 	MediaLevel,
 	MediaType,
 	Platform,
-} from "@ijia/school-db/db";
+} from "@ijia/data-store/db";
 
 export const dbTypeMap = YourTypeMap.create({
 	TIMESTAMPTZ: Temporal.Instant,

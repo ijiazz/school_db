@@ -10,7 +10,7 @@
 
 ## TypeScript 约定
 
-- 使用 ESM 风格导入，并保留本地模块的 `.ts` 扩展名。优先使用 `@/`、`@test/` 和 `@ijia/school-db/*`
+- 使用 ESM 风格导入，并保留本地模块的 `.ts` 扩展名。优先使用 `@/`、`@test/` 和 `@ijia/data-store/*`
   导入映射，避免脆弱的多层相对路径。
 - 仅作为类型使用的符号通过 `import type` 导入。遵循现有命名和导出方式，不引入无必要的包装层或重复数据库抽象。
 - 数据库模型必须准确反映 PostgreSQL 字段的类型和可空性。优先复用 `src/db/db_type.ts` 中的 `INT`、`SMALLINT`、`VARCHAR`

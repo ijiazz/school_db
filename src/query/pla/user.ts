@@ -1,5 +1,5 @@
 import { statement, type Statement } from "../../common/statement.ts";
-import type { DbPlaUser, DbPlaUserCreate, UserExtra } from "@ijia/school-db/db";
+import type { DbPlaUser, DbPlaUserCreate, UserExtra } from "@ijia/data-store/db";
 import { dbTypeMap, getTableRawMeta } from "./_base.ts";
 import { insertIntoValues } from "../../common/sql.ts";
 import { createConflictUpdate, UpdateBehaver } from "./_statement.ts";

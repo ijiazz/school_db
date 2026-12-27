@@ -1,4 +1,4 @@
-import { DbClassCreate, PUBLIC_CLASS_ROOT_ID } from "@ijia/school-db/db";
+import { DbClassCreate, PUBLIC_CLASS_ROOT_ID } from "@ijia/data-store/db";
 import { dbPool } from "../query/dbclient.ts";
 import { insertIntoValues, sql } from "../common/sql.ts";
 

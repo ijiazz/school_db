@@ -1,7 +1,7 @@
 import { sql } from "@/common/statement.ts";
 import { dbPool } from "@/query/dbclient.ts";
 import { newTestUser } from "@/testlib/create_user.ts";
-import type { DbComment } from "@ijia/school-db/db";
+import type { DbComment } from "@ijia/data-store/db";
 
 type CommentRow = Pick<DbComment, "id" | "reply_count" | "is_root_reply_count"> & { is_delete: boolean };
 
