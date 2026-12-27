@@ -1,0 +1,4 @@
+"@ijia/data-store@0.0.6-beta.0":
+  dir: ""
+  intents:
+    - node-pg
