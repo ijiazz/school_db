@@ -8,8 +8,8 @@ export enum ReviewStatus {
 
 export interface DbReview<T extends object = object> {
   id: number;
-  create_time: Date;
-  resolved_time: Date | null;
+  create_time: Temporal.Instant;
+  resolved_time: Temporal.Instant | null;
   target_type: ReviewTargetType | null;
   info: T;
   review_display: ReviewDisplayItem[] | null;
@@ -48,7 +48,7 @@ export enum ReviewTargetType {
 export interface DbReviewRecord {
   review_id: number;
   reviewer_id: number;
-  review_time: Date;
+  review_time: Temporal.Instant;
   is_passed: boolean;
   comment: string | null;
 }

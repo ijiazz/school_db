@@ -29,14 +29,16 @@ describe("HttpUserInfo", () => {
     };
   }
 
-  function createUserInfo(option: {
-    accessToken?: AccessToken<AccessUserData>;
-    createError?: (info: { code: string; message: string }) => Error;
-    rootRoleId?: string;
-  } = {}) {
+  function createUserInfo(
+    option: {
+      accessToken?: AccessToken<AccessUserData>;
+      createError?: (info: { code: string; message: string }) => Error;
+      rootRoleId?: string;
+    } = {},
+  ) {
     const verifyAccessToken = vi.fn().mockResolvedValue(option.accessToken ?? createAccessToken({ userId: 7 }));
-    const createError = option.createError ??
-      ((info: { code: string; message: string }) => new Error(`${info.code}:${info.message}`));
+    const createError =
+      option.createError ?? ((info: { code: string; message: string }) => new Error(`${info.code}:${info.message}`));
     const userInfo = createHttpUserInfo({
       accessToken: "access-token",
       verifyAccessToken,

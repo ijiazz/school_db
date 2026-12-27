@@ -62,10 +62,12 @@ describe("JWTAuth", () => {
     const verifyError = vi.fn(({ code, message }) => new Error(`${code}:${message}`));
     const auth = new JWTAuth<{ userId: number }>({
       accessToken: "expired-token",
-      verifyAccessToken: vi.fn().mockResolvedValue(createAccessToken({
-        data: { userId: 2 },
-        isExpired: true,
-      })),
+      verifyAccessToken: vi.fn().mockResolvedValue(
+        createAccessToken({
+          data: { userId: 2 },
+          isExpired: true,
+        }),
+      ),
       createError: verifyError,
     });
 
@@ -79,11 +81,13 @@ describe("JWTAuth", () => {
       data: { userId: 3 },
     });
     const refresh = vi.fn().mockResolvedValue(refreshedToken);
-    const verifyAccessToken = vi.fn().mockResolvedValue(createAccessToken({
-      data: { userId: 3 },
-      needRefresh: true,
-      refresh,
-    }));
+    const verifyAccessToken = vi.fn().mockResolvedValue(
+      createAccessToken({
+        data: { userId: 3 },
+        needRefresh: true,
+        refresh,
+      }),
+    );
     const auth = new JWTAuth<{ userId: number }>({
       accessToken: "refresh-token",
       verifyAccessToken,
@@ -109,10 +113,12 @@ describe("JWTAuth", () => {
   it("force 参数会强制重新校验令牌", async () => {
     const auth = new JWTAuth<{ userId: number }>({
       accessToken: "force-token",
-      verifyAccessToken: vi.fn().mockResolvedValue(createAccessToken({
-        data: { userId: 2 },
-        needRefresh: true,
-      })),
+      verifyAccessToken: vi.fn().mockResolvedValue(
+        createAccessToken({
+          data: { userId: 2 },
+          needRefresh: true,
+        }),
+      ),
     });
 
     await expect(auth.checkUpdateToken()).resolves.toEqual({});

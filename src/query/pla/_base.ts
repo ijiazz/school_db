@@ -11,8 +11,8 @@ import {
 } from "@ijia/school-db/db";
 
 export const dbTypeMap = YourTypeMap.create({
-  TIMESTAMPTZ: Date,
-  TIMESTAMP: Date,
+  TIMESTAMPTZ: Temporal.Instant,
+  TIMESTAMP: Temporal.PlainDateTime,
   BOOLEAN: CustomDbType.boolean,
   BIGINT: CustomDbType.bigint,
   INTEGER: CustomDbType.number,

@@ -35,7 +35,7 @@
     "build": "rolldown -c"
   },
   "dependencies": {
-    "@asla/pg": "0.3.1",
+    "@asla/pg": "0.3.2-beta.0",
     "@asla/yoursql": "0.14.0",
     "evlib": "^3.1.3"
   },

@@ -1,4 +1,4 @@
 allowBuilds:
   esbuild: false
 minimumReleaseAgeExclude:
-  - '@asla/pg@0.3.1'
+  - '@asla/*'

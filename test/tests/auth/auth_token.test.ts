@@ -17,14 +17,12 @@ const authToken = new AuthToken<null>({
 
 const SignData = null;
 test("version 不匹配，直接过期", async () => {
-  const token = await signSysJWT(
-    {
-      data: undefined,
-      issueTime: Math.floor(Date.now() / 1000),
-      survivalSeconds: 1,
-      version: AuthToken.version + 1,
-    } satisfies SignInfo,
-  );
+  const token = await signSysJWT({
+    data: undefined,
+    issueTime: Math.floor(Date.now() / 1000),
+    survivalSeconds: 1,
+    version: AuthToken.version + 1,
+  } satisfies SignInfo);
 
   const result = await authToken.verifyAccessToken(token);
   expect(result.isExpired).toBe(true);
@@ -174,6 +172,6 @@ test("refreshSurvivalSeconds 如果小于 refreshKeepAliveSeconds 应抛出异�
     authToken.signAccessToken(SignData, {
       refreshKeepAliveSeconds: 200,
       refreshSurvivalSeconds: 100,
-    })
+    }),
   ).rejects.toThrowError("refreshSurvivalSeconds must be greater than refreshKeepAliveSeconds");
 });

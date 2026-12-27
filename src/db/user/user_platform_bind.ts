@@ -5,7 +5,7 @@ export type DbUserPlatformBind = {
   user_id: number;
   platform: Platform;
   pla_uid: string;
-  create_time: Date;
+  create_time: Temporal.Instant;
   is_primary: boolean | null;
 };
 export type DbUserPlatformBindCreate = ToInsertType<DbUserPlatformBind, "create_time">;

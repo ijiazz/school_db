@@ -15,8 +15,8 @@ export function getLevel(level: number): keyof typeof USER_LEVEL {
   return "tourists";
 }
 export type DbPlaUser = {
-  create_time: Date;
-  crawl_check_time: Date;
+  create_time: Temporal.Instant;
+  crawl_check_time: Temporal.Instant;
   extra: UserExtra;
   pla_avatar_uri: string | null;
   user_name: string | null;

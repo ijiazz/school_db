@@ -1,4 +1,5 @@
-import { SqlTextStatementDataset, type TableDefined, YourTable } from "@asla/yoursql";
+import { statement, type Statement } from "../../common/statement.ts";
+import { type TableDefined, YourTable } from "@asla/yoursql";
 import { dbTypeMap, getTableRawMeta } from "./_base.ts";
 import type { AssetExtra, DbPlaAsset, DbPlaAssetCreate, Platform } from "@ijia/school-db/db";
 import { insertIntoValues } from "../../common/sql.ts";
@@ -65,9 +66,7 @@ type UpdateKey = Exclude<
  * 保存作品
  * 如果已存在，则更新
  */
-export function savePlaAssetList(
-  values: DbPlaAssetCreate[],
-): SqlTextStatementDataset<{ asset_id: string; platform: Platform }> {
+export function savePlaAssetList(values: DbPlaAssetCreate[]): Statement<{ asset_id: string; platform: Platform }> {
   if (!values.length) throw new Error("values不能为空");
   pla_asset_check.checkList(values);
 
@@ -97,5 +96,5 @@ export function savePlaAssetList(
   // 返回的将是执行插入的行
   const sql = `WITH tb AS (\n${upsertSql})\nSELECT asset_id, platform FROM tb where crawl_check_time = create_time;`;
 
-  return new SqlTextStatementDataset<{ asset_id: string; platform: Platform }>(sql);
+  return statement<{ asset_id: string; platform: Platform }>(sql);
 }

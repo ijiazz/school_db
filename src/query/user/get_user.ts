@@ -1,4 +1,4 @@
-import { dbPool } from "../../common/dbclient.ts";
+import { dbPool } from "../dbclient.ts";
 import { sql } from "../../common/statement.ts";
 export type SampleUserInfo = { user_id: number; email: string; nickname: string | null; is_deleted?: boolean };
 export type UserWithRole = SampleUserInfo & { role_id_list: string[] };

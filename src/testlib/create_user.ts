@@ -1,10 +1,11 @@
-import { createUser } from "@ijia/school-db/query";
-import { dbPool } from "../common/dbclient.ts";
-import { v } from "@asla/yoursql";
+import { dbPool } from "../query/dbclient.ts";
+import { createUser } from "../query/user/create_user.ts";
+import { v } from "@/common/sql.ts";
+import { sql } from "@/common/sql.ts";
+
 /** 获取数据库级别的自增唯一 ID */
-export async function getUniqueIdFormDb(): Promise<number> {
-  const { id } = await dbPool.queryFirstRow<{ id: number }>("SELECT nextval('test_id_seq') AS id");
-  return id;
+export async function getUniqueIdFormDb() {
+  return (await dbPool.query(sql<[["id", number]]>`SELECT nextval('test_id_seq')::int AS id`).row()).id;
 }
 
 /** 将角色绑定到用户，如果角色不存在，则创建 */
@@ -21,29 +22,21 @@ export async function bindUserRole(userId: number, rolesInput: Set<string> | str
     INSERT INTO user_role_bind(user_id, role_id)
     SELECT ${userId}, id AS role_id FROM role_id  
     `;
-
-  await dbPool.queryCount(base2);
+  await dbPool.query(sql.create(base2.genSql())).execute();
 }
 
+/**
+ * 创建一个新的测试用户，并可选地绑定角色。
+ * 邮箱会根据昵称和数据库生成的唯一 ID 自动生成。
+ */
 export async function newTestUser(nickname: string, option: PrepareUserOption = {}): Promise<TestUserInfo> {
-  await using t = dbPool.begin();
-  const tempEmail = "temp_test@ijiazz.cn";
-  const { user_id: id } = await t.queryFirstRow(
-    createUser(tempEmail, { nickname: nickname, password: option.password }),
-  );
-  const email = `${nickname.toLowerCase()}${id}@ijiazz.cn`;
-  await t.execute(v.gen`UPDATE public.user SET email=${email} WHERE id=${id}`);
-  await t.commit();
-  if (option.roles) {
-    await bindUserRole(id, option.roles);
-  }
+  const nextId = await getUniqueIdFormDb();
+  const email = `${nickname.toLowerCase()}${nextId}@ijiazz.cn`;
+  const user = await createUser(dbPool, email, { nickname, password: option.password });
+  if (!user) throw new Error(`邮箱 ${email} 已存在`);
 
-  return {
-    email,
-    id,
-    nickname: nickname,
-    password: option.password,
-  };
+  if (option.roles) await bindUserRole(user.user_id, option.roles);
+  return { email, id: user.user_id, nickname, password: option.password };
 }
 export type TestUserInfo = {
   id: number;

@@ -22,14 +22,14 @@ export function getResourceTypeBit(meta: Parameters<typeof getResourceTypeNumber
 }
 
 export type DbPlaAsset = {
-  create_time: Date;
-  crawl_check_time: Date;
-  comment_last_full_update_time: Date | null;
-  comment_last_update_time: Date | null;
+  create_time: Temporal.Instant;
+  crawl_check_time: Temporal.Instant;
+  comment_last_full_update_time: Temporal.Instant | null;
+  comment_last_update_time: Temporal.Instant | null;
   extra: AssetExtra;
   platform_delete: boolean;
   is_deleted: boolean;
-  publish_time: Date | null;
+  publish_time: Temporal.Instant | null;
   content_text: string | null;
   content_text_struct: TextStructure[] | null;
   content_type: string;

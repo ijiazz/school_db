@@ -34,9 +34,9 @@ export type DbCrawlerTaskQueue = {
   args: CrawlTaskData;
   result: Object | null;
   errors: Object | null;
-  create_time: Date;
-  exec_time: Date | null;
-  last_update_time: Date;
+  create_time: Temporal.Instant;
+  exec_time: Temporal.Instant | null;
+  last_update_time: Temporal.Instant;
   status: CrawlTaskStatus;
 };
 
@@ -62,7 +62,7 @@ export type SyncAssetListTask<E = any> = {
   /** 只读取统计信息。默认情况下获取到作品数据后，如果作品存在资源，会立即添加同步资源的任务 */
   statOnly?: boolean;
   /** 只获取指定日期之后的作品 */
-  afterDate?: Date;
+  afterDate?: Temporal.Instant;
   extra: E;
 };
 
@@ -83,7 +83,7 @@ export type SyncAssetCommentCommon<E = any> = {
   /** 评论图像保存等级。默认为 [MediaLevel.origin,MediaLevel.thumb] */
   commentImage?: MediaLevel[];
   /** 只获取指定日期之后的评论 */
-  afterDate?: Date;
+  afterDate?: Temporal.Instant;
   extra: E;
 };
 export type SyncAssetCommentTask<E = any> = SyncAssetCommentCommon<E> & {

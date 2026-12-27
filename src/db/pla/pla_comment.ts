@@ -2,9 +2,9 @@ import type { CommentExtra, Platform } from "./init.ts";
 import type { MediaLevel } from "../sys.ts";
 
 export type DbPlaComment = {
-  create_time: Date;
-  crawl_check_time: Date;
-  reply_last_sync_date: Date | null;
+  create_time: Temporal.Instant;
+  crawl_check_time: Temporal.Instant;
+  reply_last_sync_date: Temporal.Instant | null;
   extra: CommentExtra;
   is_deleted: boolean;
   platform_delete: boolean;
@@ -12,7 +12,7 @@ export type DbPlaComment = {
   content_text_struct: object[] | null;
   comment_type: string;
   pla_uid: string | null;
-  publish_time: Date | null;
+  publish_time: Temporal.Instant | null;
   ip_location: string | null;
   like_count: number | null;
   reply_count: number | null;
@@ -25,9 +25,9 @@ export type DbPlaComment = {
 };
 
 export type DbPlaCommentCreate = {
-  // create_time?: Date;
-  // crawl_check_time?: Date;
-  // reply_last_sync_date?: Date | null;
+  // create_time?: Temporal.Instant;
+  // crawl_check_time?: Temporal.Instant;
+  // reply_last_sync_date?: Temporal.Instant | null;
   extra?: CommentExtra;
   // is_deleted: boolean;
   // platform_delete: boolean;
@@ -36,7 +36,7 @@ export type DbPlaCommentCreate = {
   content_text_struct?: object[] | null;
   comment_type: string;
   pla_uid?: string | null;
-  publish_time?: Date | null;
+  publish_time?: Temporal.Instant | null;
   ip_location?: string | null;
   like_count?: number | null;
   reply_count?: number | null;

@@ -9,9 +9,9 @@ export type DbPost = {
   user_id: number;
   is_delete: boolean;
   is_hide: boolean;
-  create_time: Date;
-  update_time: Date;
-  publish_time: Date | null;
+  create_time: Temporal.Instant;
+  update_time: Temporal.Instant;
+  publish_time: Temporal.Instant | null;
   content_text: string | null;
   content_text_struct: TextStructure | null;
   like_count: number;
@@ -39,7 +39,7 @@ export type DbPostCreate = Omit<
 export type DbPostLike = {
   post_id: number;
   user_id: number;
-  create_time: Date;
+  create_time: Temporal.Instant;
   weight: number;
   reason: string | null;
 };

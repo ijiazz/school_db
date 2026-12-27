@@ -1,14 +1,12 @@
-import { dbPool } from "@/common/dbclient.ts";
-import { v } from "@/common/sql.ts";
 import { newTestUser } from "@/testlib/create_user.ts";
 import { test } from "@test/fixtures/db_connect.ts";
 import { getCommentRow, getCommentTotal, prepareComments } from "@test/utils/comment.ts";
 import { expect } from "vitest";
-import { createComment as createQueryComment, createDbFunction } from "@ijia/school-db/query";
+import { createComment as createQueryComment, dbfn } from "@ijia/school-db/query";
 
 const { describe } = test;
 
-const f = createDbFunction(dbPool, v);
+const f = dbfn;
 
 async function createComment(treeId: number, userId: number, text: string, replyCommentId?: number) {
   const comment = await createQueryComment({ userId, comment_tree_id: treeId, text, replyCommentId });

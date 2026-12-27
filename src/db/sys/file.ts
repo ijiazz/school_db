@@ -43,7 +43,7 @@ export type DbSysFile<T extends MediaFileMeta = MediaFileMeta> = {
   bucket: string;
   filename: string;
   size: number;
-  create_time: Date;
+  create_time: Temporal.Instant;
 
   hash: string;
   ref_count: number;
@@ -66,7 +66,7 @@ export type DbSysFileOperation = {
   filename: string;
   to_bucket: string | null;
   to_path: string | null;
-  time: Date;
+  time: Temporal.Instant;
 };
 export type DbSysFileOperationCreate = {
   bucket: string;

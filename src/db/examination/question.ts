@@ -10,9 +10,9 @@ export enum ExamQuestionType {
 export type DbExamQuestion = {
   id: INT;
   user_id: INT | null;
-  create_time: Date;
-  update_time: Date;
-  public_time: Date;
+  create_time: Temporal.Instant;
+  update_time: Temporal.Instant;
+  public_time: Temporal.Instant;
 
   question_text: VARCHAR | null;
   question_text_struct: TextStructure[] | null;
@@ -23,7 +23,7 @@ export type DbExamQuestion = {
   answer_index: INT[];
 
   is_system_gen: BOOLEAN;
-  event_time: Date | null;
+  event_time: Temporal.Instant | null;
   long_time: BOOLEAN;
 
   correct_count: INT;

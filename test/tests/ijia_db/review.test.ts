@@ -1,12 +1,13 @@
-import { dbPool } from "@/common/dbclient.ts";
+import { sql, statement } from "@/common/statement.ts";
+import { dbPool } from "@/query/dbclient.ts";
 import { test } from "@test/fixtures/db_connect.ts";
 import { insertIntoValues, v } from "@/common/sql.ts";
 import { expect } from "vitest";
 import { type DbReviewCreate, ReviewTargetType } from "@ijia/school-db/db";
 import { newTestUser } from "@/testlib/create_user.ts";
-import { createDbFunction } from "@ijia/school-db/query";
+import { dbfn } from "@ijia/school-db/query";
 
-const f = createDbFunction(dbPool, v);
+const f = dbfn;
 
 test("review_commit", async function ({ publicDbPool }) {
   const id = await createReviewRecord(ReviewTargetType.post);
@@ -21,7 +22,7 @@ test("review_commit", async function ({ publicDbPool }) {
   const f3 = await f.review_commit(id, u2, true, null);
   expect(f3).toBe(2);
 
-  const res = await publicDbPool.queryFirstRow(`SELECT pass_count, reject_count FROM review WHERE id = ${id}`);
+  const res = await publicDbPool.query(sql`SELECT pass_count, reject_count FROM review WHERE id = ${id}`).row();
   console.log(res);
 
   const f4 = await f.review_commit(id, u3, false, null);
@@ -30,8 +31,8 @@ test("review_commit", async function ({ publicDbPool }) {
 
 function createReviewRecord(type: ReviewTargetType) {
   const sq = insertIntoValues("review", { target_type: type, info: {} } satisfies DbReviewCreate).returning("id");
-  return dbPool.createQueryableSQL(
-    sq,
-    (queryable, sql) => queryable.queryFirstRow<{ id: number }>(sql).then((r) => r!.id),
-  );
+  return dbPool
+    .query(statement<{ id: number }>(sq))
+    .row()
+    .then((r) => r.id);
 }

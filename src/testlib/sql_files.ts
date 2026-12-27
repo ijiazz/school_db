@@ -2,7 +2,8 @@ import path from "node:path";
 import fs from "node:fs/promises";
 import type { Stats } from "node:fs";
 const dirname = import.meta.dirname!;
-const SQL_DIR = path.resolve(dirname, "../../sql"); //path.resolve("db/sql");
+
+const SQL_DIR = path.resolve(dirname, path.basename(dirname) === "testlib" ? "../../sql" : "../sql");
 
 const MERGE_SQL_FILE = path.join(SQL_DIR, "init.sql");
 const IJIA_DB_SQL_BASE_DIR = SQL_DIR + "/init";

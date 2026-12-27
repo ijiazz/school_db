@@ -186,8 +186,8 @@ importers:
   .:
     dependencies:
       '@asla/pg':
-        specifier: 0.3.1
-        version: 0.3.1
+        specifier: 0.3.2-beta.0
+        version: 0.3.2-beta.0
       '@asla/yoursql':
         specifier: 0.14.0
         version: 0.14.0
@@ -228,8 +228,8 @@ importers:
 
 packages:
 
-  '@asla/pg@0.3.1':
-    resolution: {integrity: sha512-MFIiLmMpRJx35gBwsea8Y9JQMQ26LEf57FXAkjq0JaDNSt2EYmGJXAxn29AWZKT1Rf6QI7YVjNPuTVqxg5QodQ==}
+  '@asla/pg@0.3.2-beta.0':
+    resolution: {integrity: sha512-2JSak87zXYNfzO7PQy+ecFMIUo+K6F5crZBT44o+fcz7O+yGGiALxbtKLRV+c9oktXqvl8kMFQQ1TtzVKh2y2w==}
     engines: {node: '>=26'}
 
   '@asla/yoursql@0.14.0':
@@ -1464,7 +1464,7 @@ packages:
 
 snapshots:
 
-  '@asla/pg@0.3.1': {}
+  '@asla/pg@0.3.2-beta.0': {}
 
   '@asla/yoursql@0.14.0': {}
 

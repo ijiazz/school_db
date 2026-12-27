@@ -25,7 +25,7 @@ export type DbComment = {
   comment_tree_id: INT;
   user_id: INT;
 
-  create_time: Date;
+  create_time: Temporal.Instant;
   is_delete: BOOLEAN;
   like_count: number;
   dislike_count: number;
@@ -39,7 +39,7 @@ export type DbComment = {
 export type DbCommentLike = {
   comment_id: INT;
   user_id: INT;
-  create_time: Date;
+  create_time: Temporal.Instant;
   weight: number;
   reason: string | null;
 };

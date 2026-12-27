@@ -1,4 +1,4 @@
-import { statement as pgStatement, sql } from "../common/statement.ts";
+import { statement, sql } from "../common/statement.ts";
 import {
   AudioFileMeta,
   DbSysFileCreate,
@@ -9,7 +9,7 @@ import {
 } from "@ijia/school-db/db";
 import type { Transaction } from "@asla/pg";
 import { insertIntoValues } from "../common/sql.ts";
-import { dbPool } from "../common/dbclient.ts";
+import { dbPool } from "./dbclient.ts";
 import { getOSS } from "@ijia/school-db/oss";
 
 export async function beginCreateFileTransaction<T>(
@@ -26,7 +26,7 @@ export async function beginCreateFileTransaction<T>(
 
   await using t = dbPool.begin("READ COMMITTED");
 
-  await t.query(pgStatement(insertIntoValues("sys.file", file))).execute();
+  await t.query(statement(insertIntoValues("sys.file", file))).execute();
   let cancelled = false;
   const result = await run(t, {
     cancel: () => {
@@ -34,10 +34,10 @@ export async function beginCreateFileTransaction<T>(
     },
   });
   if (!cancelled) {
-    const statement = sql`INSERT INTO sys.file_operation(bucket,filename,to_bucket,to_path) VALUES (${file.bucket},${file.filename},${file.bucket},${file.filename})`;
+    const insertLog = sql`INSERT INTO sys.file_operation(bucket,filename,to_bucket,to_path) VALUES (${file.bucket},${file.filename},${file.bucket},${file.filename})`;
     try {
       // 日志必须独立提交，文件移动后若业务事务失败可用于恢复。
-      await conn.query(statement).execute();
+      await conn.query(insertLog).execute();
     } catch (error) {
       console.error("遗留文件事务记录导致新的文件事务执行失败，需要尽快处理日志", error);
       throw error;

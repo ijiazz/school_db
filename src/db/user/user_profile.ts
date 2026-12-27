@@ -1,7 +1,7 @@
 export type DbUserProfile = {
   user_id: number;
   live_notice: boolean;
-  acquaintance_time: Date | null;
+  acquaintance_time: Temporal.Instant | null;
   comment_stat_enabled: boolean;
   /** 发帖数 */
   post_count: number;

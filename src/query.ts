@@ -6,4 +6,4 @@ export * from "./query/comment.ts";
 export * from "./query/function/function.ts";
 export * from "./query/function/createFunction.ts";
 
-export { setDbPoolConnect } from "./common/dbclient.ts";
+export { setDbPool } from "./query/dbclient.ts";
